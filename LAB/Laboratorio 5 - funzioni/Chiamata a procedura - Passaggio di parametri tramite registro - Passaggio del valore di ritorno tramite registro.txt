@@ -1,0 +1,101 @@
+Certo! Ti spiego i concetti principali della **chiamata a procedura**, il **passaggio di parametri** e del **valore di ritorno** in **assembly RISC-V**, con esempi pratici.
+
+---
+
+## 🧠 1. Chiamata a Procedura in RISC-V
+
+Nel linguaggio assembly RISC-V, una **procedura** (o funzione) viene chiamata usando l’istruzione:
+
+```asm
+jal ra, nome_funzione
+```
+
+* `jal` = **Jump and Link**: salta all’etichetta `nome_funzione` e salva l’indirizzo di ritorno in `ra` (**return address**).
+* `ra` = `x1`, serve a ricordarsi dove tornare quando la funzione finisce.
+
+Per tornare al chiamante si usa:
+
+```asm
+ret   # equivalente a jr ra
+```
+
+---
+
+## 📤 2. Passaggio di Parametri Tramite Registri
+
+RISC-V usa i registri `a0`-`a7` per **passare fino a 8 parametri** a una procedura:
+
+| Registro | Uso                  |
+| -------- | -------------------- |
+| a0-a7    | argomenti (fino a 8) |
+
+Esempio: sommare due numeri passati a una funzione.
+
+```asm
+main:
+    li a0, 5         # primo argomento
+    li a1, 7         # secondo argomento
+    jal ra, somma    # chiama la funzione somma(a0, a1)
+    
+    # a0 ora contiene il risultato
+    # ...puoi usarlo o salvarlo
+
+    # fine del programma
+    li a7, 10        # exit syscall
+    ecall
+
+somma:
+    add a0, a0, a1   # somma a0 + a1 → risultato in a0
+    ret              # ritorna
+```
+
+---
+
+## 📥 3. Valore di Ritorno Tramite Registro
+
+In RISC-V il valore di ritorno viene **sempre** messo in `a0`.
+
+* Se la funzione restituisce un solo valore → mettilo in `a0`.
+* Se restituisce più valori (raro in assembly), puoi usare anche `a1`.
+
+Esempio già visto sopra: `add a0, a0, a1` → ritorna la somma in `a0`.
+
+---
+
+## 🧩 Esercizio tipo
+
+### Problema:
+
+Scrivi una funzione `quad(x)` che calcola il quadrato di un numero e la chiama da `main`.
+
+### Soluzione:
+
+```asm
+main:
+    li a0, 4        # a0 = x = 4
+    jal ra, quad    # chiama quad(a0)
+    
+    # a0 contiene ora il risultato: 16
+    # ...usa il risultato, ad esempio stampa o termina
+    li a7, 10
+    ecall
+
+quad:
+    mul a0, a0, a0  # a0 = x * x
+    ret             # ritorna
+```
+
+---
+
+## 📝 Riassunto
+
+| Operazione              | Cosa si usa    |
+| ----------------------- | -------------- |
+| Chiamare una funzione   | `jal ra, nome` |
+| Tornare da una funzione | `ret`          |
+| Passare parametri       | `a0` - `a7`    |
+| Restituire un valore    | `a0`           |
+
+---
+
+Se vuoi posso aiutarti con esercizi specifici, spiegandoli passo per passo. Vuoi provare con uno tuo?
